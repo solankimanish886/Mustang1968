@@ -1,0 +1,10 @@
+{
+  "name": "mustang-1968",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npx serve . --listen 3000"
+  },
+  "devDependencies": {
+    "playwright": "^1.60.0"
+  }
+}

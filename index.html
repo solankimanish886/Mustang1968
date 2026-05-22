@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mustang Fastback 1968 — A Legend Reborn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Inter:wght@300;400;500&family=Space+Grotesk:wght@200;300;400&family=Syne:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Force scroll-to-top before any render — must be inline in <head> -->
+  <script>
+    history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    // Also handle back/forward navigation (bfcache restore)
+    window.addEventListener('pageshow', function (e) {
+      window.scrollTo(0, 0);
+    });
+  </script>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <!-- Splash Screen -->
+  <div class="page-loader" id="pageLoader">
+    <div class="splash">
+      <div class="splash-bracket splash-tl"></div>
+      <div class="splash-bracket splash-tr"></div>
+      <div class="splash-bracket splash-bl"></div>
+      <div class="splash-bracket splash-br"></div>
+      <div class="splash-lines splash-lines-l"><span></span><span></span></div>
+      <div class="splash-lines splash-lines-r"><span></span><span></span></div>
+      <canvas id="splashParticles" class="splash-particles-canvas"></canvas>
+      <div class="splash-center">
+        <div class="splash-gauge-wrap">
+          <canvas id="splashGauge" width="320" height="370"></canvas>
+          <div class="splash-odometer">042,000 MI</div>
+        </div>
+      </div>
+      <div class="splash-bottom">
+        <div class="splash-progress-wrap">
+          <div class="splash-progress-bar" id="splashProgress"></div>
+        </div>
+        <div class="splash-loading-text" id="splashLoadingText">Initializing</div>
+      </div>
+      <button class="splash-enter" id="splashEnter">Skip &#8594;</button>
+    </div>
+  </div>
+
+  <!-- ===== HERO CINEMATIC REVEAL OVERLAY ===== -->
+  <div id="hero-reveal-overlay">
+    <div class="reveal-cinematic-title" id="revealCinematicTitle">
+      <div class="rct-eyebrow">A Legend Reborn</div>
+      <div class="rct-main">MUSTANG</div>
+      <div class="rct-sub">FASTBACK &middot; 1968</div>
+      <div class="rct-line"></div>
+    </div>
+  </div>
+
+  <!-- Section Navigator -->
+  <nav class="section-nav" id="sectionNav" aria-label="Page sections">
+    <ul class="snav-dots">
+      <li><button class="snav-dot" data-target="hero" data-label="Hero"></button></li>
+      <li><button class="snav-dot" data-target="statsBar" data-label="Performance"></button></li>
+      <li><button class="snav-dot" data-target="features" data-label="Features"></button></li>
+      <li><button class="snav-dot" data-target="gallery" data-label="Gallery"></button></li>
+      <li><button class="snav-dot" data-target="colorStudio" data-label="Colors"></button></li>
+    </ul>
+  </nav>
+
+  <!-- ===== NAV ===== -->
+  <nav class="nav" id="nav">
+    <div class="nav-logo">
+      <span class="nav-logo-text">MUSTANG</span>
+      <span class="nav-logo-year">1968</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#statsBar" class="nav-link" data-section="statsBar">Performance</a></li>
+      <li><a href="#features" class="nav-link" data-section="features">Features</a></li>
+      <li><a href="#gallery" class="nav-link" data-section="gallery">Gallery</a></li>
+      <li><a href="#colorStudio" class="nav-link" data-section="colorStudio">Colors</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== SECTION 1: HERO ===== -->
+  <section class="hero" id="hero">
+  <div class="hero-sticky-inner">
+    <canvas class="particles-canvas" id="particlesCanvas"></canvas>
+
+    <!-- Neon ceiling lights -->
+    <div class="ceiling-lights">
+      <div class="light-beam light-beam-1"></div>
+      <div class="light-beam light-beam-2"></div>
+      <div class="light-beam light-beam-3"></div>
+      <div class="light-beam light-beam-4"></div>
+      <div class="neon-tube neon-h neon-h1"></div>
+      <div class="neon-tube neon-h neon-h2"></div>
+      <div class="neon-tube neon-v neon-v1"></div>
+      <div class="neon-tube neon-v neon-v2"></div>
+    </div>
+
+    <!-- Ghost year number -->
+    <div class="ghost-year">1968</div>
+
+    <!-- Canvas for frame scrubbing -->
+    <canvas id="car-canvas"></canvas>
+
+    <!-- Car ambient glow / floor reflection -->
+    <div class="hero-car-glow" id="heroCarGlow"></div>
+
+    <!-- Preload progress overlay -->
+    <div id="preload-overlay">
+      <div id="preload-bar-wrap">
+        <div id="preload-bar"></div>
+      </div>
+      <p id="preload-text">Loading...</p>
+    </div>
+
+    <!-- Hero text -->
+    <div class="hero-text">
+      <div class="hero-text-inner">
+        <p class="hero-eyebrow">A timeless masterpiece · Est. 1966</p>
+        <h1 class="hero-headline">
+          <span class="hero-line-1 reveal-text">REDISCOVER</span>
+          <span class="hero-line-2 reveal-text">the <em>CLASSICS</em></span>
+        </h1>
+      </div>
+    </div>
+
+    <!-- HUD corner brackets -->
+    <div class="hud-corner hud-tl"></div>
+    <div class="hud-corner hud-tr"></div>
+    <div class="hud-corner hud-bl"></div>
+    <div class="hud-corner hud-br"></div>
+
+    <!-- HUD status badge -->
+    <div class="hud-status" id="hudStatus">
+      <span class="hud-status-dot"></span>
+      <span class="hud-status-text">CLASSIFIED · 1968</span>
+    </div>
+
+    <!-- Modern scroll hint -->
+    <div class="scroll-hint" id="scrollHint">
+      <div class="scroll-hint-mouse">
+        <div class="scroll-hint-wheel"></div>
+      </div>
+      <span class="scroll-hint-label">SCROLL TO REVEAL</span>
+    </div>
+
+    <!-- Reveal progress bar -->
+    <div id="reveal-progress"></div>
+
+    <!-- Share link -->
+    <div class="hero-share">
+      <a href="#" class="share-link">SHARE</a>
+    </div>
+
+    <!-- Scroll progress indicator -->
+    <div class="hero-scroll-indicator">
+      <div class="scroll-bar-track">
+        <div class="scroll-bar-fill" id="heroScrollFill"></div>
+      </div>
+    </div>
+  </div><!-- /.hero-sticky-inner -->
+  </section>
+
+  <!-- ===== SECTION 2: PERFORMANCE NUMBERS ===== -->
+  <section class="stats-bar" id="statsBar">
+    <div class="stats-scan"></div>
+    <div class="stats-inner">
+      <div class="stats-eyebrow">
+        <span class="se-line"></span>
+        <span class="se-text">Performance Specifications · 1968 Fastback</span>
+        <span class="se-line"></span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-item" data-index="0">
+          <span class="stat-number" data-target="6.5" data-decimal="1" data-suffix="s">—</span>
+          <div class="stat-info">
+            <span class="stat-label">0–60 MPH</span>
+            <span class="stat-desc">Quarter-mile predator</span>
+          </div>
+          <span class="stat-progress"></span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item" data-index="1">
+          <span class="stat-number" data-target="390" data-suffix=" HP">—</span>
+          <div class="stat-info">
+            <span class="stat-label">Horsepower</span>
+            <span class="stat-desc">Cobra Jet output</span>
+          </div>
+          <span class="stat-progress"></span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item" data-index="2">
+          <span class="stat-number" data-target="7" data-suffix=".0L V8">—</span>
+          <div class="stat-info">
+            <span class="stat-label">Engine</span>
+            <span class="stat-desc">428 displacement</span>
+          </div>
+          <span class="stat-progress"></span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item" data-index="3">
+          <span class="stat-number" data-target="1968" data-suffix="">—</span>
+          <div class="stat-info">
+            <span class="stat-label">Model Year</span>
+            <span class="stat-desc">Born in Detroit</span>
+          </div>
+          <span class="stat-progress"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: ENGINEERING FEATURES ===== -->
+  <section class="features" id="features">
+    <div class="features-inner">
+      <div class="features-header">
+        <div class="fh-tag-row">
+          <span class="fh-num-label">04</span>
+          <span class="fh-sep">—</span>
+          <span class="fh-category">Engineering Excellence</span>
+        </div>
+        <h2 class="features-title">WHAT MAKES<br>THE <em>LEGEND</em></h2>
+      </div>
+
+      <!-- Feature Row 1 -->
+      <div class="feature-row feature-row--left feature-card" data-card-index="0">
+        <div class="fr-stat-col">
+          <div class="fr-stat-wrap">
+            <span class="fr-number metric-val" data-target="390">0</span>
+            <div class="fr-stat-meta">
+              <span class="fr-unit">HP</span>
+              <span class="fr-sublabel">OUTPUT</span>
+            </div>
+          </div>
+        </div>
+        <div class="fr-content-col">
+          <div class="fr-tag-row">
+            <span class="fr-tag-id">SPEC · 01</span>
+            <span class="card-pulse-dot"></span>
+          </div>
+          <h3 class="fr-title">7.0L V8 ENGINE</h3>
+          <p class="fr-body">390 horsepower of pure American muscle. The 428 Cobra Jet V8 is the heartbeat of the 1968 Fastback — raw, relentless, revolutionary. Every rev is a declaration of power.</p>
+          <div class="fr-bar-wrap">
+            <div class="fr-bar-header">
+              <span>POWER RATING</span>
+              <span class="fr-bar-pct">97%</span>
+            </div>
+            <div class="fr-bar-track"><div class="bar-fill" style="--target-w:97%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Row 2 -->
+      <div class="feature-row feature-row--right feature-card card-featured" data-card-index="1">
+        <div class="fr-content-col">
+          <div class="fr-tag-row">
+            <span class="fr-tag-id">SPEC · 02</span>
+            <span class="card-pulse-dot"></span>
+          </div>
+          <h3 class="fr-title">FASTBACK SILHOUETTE</h3>
+          <p class="fr-body">Sculpted for speed. Designed for eternity. The fastback roofline isn't just aerodynamic — it's a statement. A silhouette that defined a generation and still turns heads decades later.</p>
+          <div class="fr-bar-wrap">
+            <div class="fr-bar-header">
+              <span>AERODYNAMICS</span>
+              <span class="fr-bar-pct">89%</span>
+            </div>
+            <div class="fr-bar-track"><div class="bar-fill" style="--target-w:89%"></div></div>
+          </div>
+        </div>
+        <div class="fr-stat-col">
+          <div class="fr-stat-wrap">
+            <span class="fr-number metric-val" data-target="130">0</span>
+            <div class="fr-stat-meta">
+              <span class="fr-unit">MPH</span>
+              <span class="fr-sublabel">TOP SPEED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Row 3 -->
+      <div class="feature-row feature-row--left feature-card" data-card-index="2">
+        <div class="fr-stat-col">
+          <div class="fr-stat-wrap">
+            <span class="fr-number metric-val" data-target="58">0</span>
+            <div class="fr-stat-meta">
+              <span class="fr-unit">YRS</span>
+              <span class="fr-sublabel">OF LEGACY</span>
+            </div>
+          </div>
+        </div>
+        <div class="fr-content-col">
+          <div class="fr-tag-row">
+            <span class="fr-tag-id">SPEC · 03</span>
+            <span class="card-pulse-dot"></span>
+          </div>
+          <h3 class="fr-title">BORN 1966 · ICON FOREVER</h3>
+          <p class="fr-body">Over half a century of performance heritage. From Steve McQueen's Bullitt to the racetrack, the Mustang Fastback isn't just a car — it's a cultural landmark that only grows in stature.</p>
+          <div class="fr-bar-wrap">
+            <div class="fr-bar-header">
+              <span>HERITAGE RANK</span>
+              <span class="fr-bar-pct">100%</span>
+            </div>
+            <div class="fr-bar-track"><div class="bar-fill" style="--target-w:100%"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5: GALLERY ===== -->
+  <section class="gallery" id="gallery">
+    <div class="gallery-track-wrapper">
+      <div class="gallery-track" id="galleryTrack">
+
+        <div class="gallery-slide gallery-slide--photo">
+          <img src="hf_20260521_114835_321eb713-1599-483c-b17d-dd05ffcf134d.png"
+               alt="1968 Mustang Fastback — Front View"
+               class="gallery-photo">
+          <div class="gallery-slide-overlay"></div>
+          <div class="slide-caption">
+            <div class="slide-caption-tag">
+              <span class="sc-num">01</span>
+              <span class="sc-sep"></span>
+              <span class="sc-label">FRONT VIEW</span>
+            </div>
+            <p class="sc-title">Built to Dominate</p>
+            <p class="sc-body">Twin round headlights. Chrome grille.<br>An unmistakable face.</p>
+          </div>
+        </div>
+
+        <div class="gallery-slide gallery-slide--photo">
+          <img src="hf_20260521_114819_43bdfa7f-4aa9-48db-8609-702250b52606.png"
+               alt="1968 Mustang Fastback — Side Profile"
+               class="gallery-photo">
+          <div class="gallery-slide-overlay"></div>
+          <div class="slide-caption">
+            <div class="slide-caption-tag">
+              <span class="sc-num">02</span>
+              <span class="sc-sep"></span>
+              <span class="sc-label">SIDE PROFILE</span>
+            </div>
+            <p class="sc-title">Fastback Silhouette</p>
+            <p class="sc-body">Pure aerodynamic aggression<br>from every angle.</p>
+          </div>
+        </div>
+
+        <div class="gallery-slide gallery-slide--photo">
+          <img src="hf_20260521_114827_34f54893-2f8f-49bf-b918-a5a73a6d324f.png"
+               alt="1968 Mustang Fastback — Rear View"
+               class="gallery-photo">
+          <div class="gallery-slide-overlay"></div>
+          <div class="slide-caption">
+            <div class="slide-caption-tag">
+              <span class="sc-num">03</span>
+              <span class="sc-sep"></span>
+              <span class="sc-label">REAR VIEW</span>
+            </div>
+            <p class="sc-title">Looks Fast Standing Still</p>
+            <p class="sc-body">Triple-bar taillights. Power echoed<br>in every line from behind.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Gallery progress -->
+      <div class="gallery-progress">
+        <div class="gallery-progress-fill" id="galleryProgressFill"></div>
+      </div>
+
+      <!-- Gallery navigation -->
+      <button class="gallery-nav gallery-prev" id="galleryPrev">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="gallery-nav gallery-next" id="galleryNext">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <!-- Slide counter -->
+      <div class="gallery-counter">
+        <span id="galleryCurrentSlide">01</span>
+        <span class="gc-sep"> / </span>
+        <span class="gc-total">03</span>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===== SECTION: COLOR STUDIO ===== -->
+  <section class="color-studio" id="colorStudio">
+    <div class="cs-ambient" id="csAmbient"></div>
+    <div class="cs-scanlines"></div>
+
+    <div class="cs-inner">
+
+      <!-- Header -->
+      <div class="cs-header">
+        <div class="cs-tag-row">
+          <span class="cs-num-label">05</span>
+          <span class="cs-tag-sep">—</span>
+          <span class="cs-tag-text">Color Studio</span>
+        </div>
+        <h2 class="cs-title">PAINT YOUR<br><em>LEGEND</em></h2>
+        <p class="cs-subtitle">Select a finish to see the Fastback in its full cinematic glory</p>
+      </div>
+
+      <!-- Stage -->
+      <div class="cs-stage" id="csStage">
+
+        <!-- Car images — stacked, line-sweep reveal -->
+        <div class="cs-car-stack">
+          <img class="cs-car-img cs-active" data-idx="0"
+               src="hf_20260522_093804_677bfef3-4ee4-4ec1-8738-24d789c65b69-Photoroom.png"
+               alt="1968 Mustang Fastback — Highland Green">
+          <img class="cs-car-img" data-idx="1"
+               src="hf_20260522_093829_602eccbb-ec3b-419c-b1cc-38d6fb8fe108-Photoroom.png"
+               alt="1968 Mustang Fastback — Raven Black">
+          <img class="cs-car-img" data-idx="2"
+               src="hf_20260522_093812_4282b445-3617-4e1c-8a30-bcba51e19bb1-Photoroom.png"
+               alt="1968 Mustang Fastback — Wimbledon White">
+          <img class="cs-car-img" data-idx="3"
+               src="hf_20260522_093821_d1466ccf-89cd-4ce4-b98c-8c8f9f0e9821-Photoroom.png"
+               alt="1968 Mustang Fastback — Sunlit Gold">
+
+        </div>
+
+        <!-- Floor glow (color-reactive radial) -->
+        <div class="cs-floor-glow" id="csFloorGlow"></div>
+
+        <!-- HUD corner brackets -->
+        <div class="cs-corner cs-corner--tl"></div>
+        <div class="cs-corner cs-corner--tr"></div>
+        <div class="cs-corner cs-corner--bl"></div>
+        <div class="cs-corner cs-corner--br"></div>
+
+        <!-- Live color label (inside stage, bottom-left) -->
+        <div class="cs-stage-info">
+          <div class="cs-info-code" id="csInfoCode">HC &middot; 01</div>
+          <div class="cs-info-name" id="csInfoName">Highland Green</div>
+        </div>
+      </div>
+
+      <!-- Swatch selector -->
+      <div class="cs-swatches" id="csSwatches">
+
+        <button class="cs-swatch cs-swatch--active" data-idx="0" aria-label="Select Highland Green">
+          <span class="cs-swatch-ring"></span>
+          <span class="cs-swatch-dot" style="--sc:#2d5a2a"></span>
+          <span class="cs-swatch-label">
+            <span class="cs-swatch-code">HC-01</span>
+            <span class="cs-swatch-name">Highland Green</span>
+          </span>
+        </button>
+
+        <button class="cs-swatch" data-idx="1" aria-label="Select Raven Black">
+          <span class="cs-swatch-ring"></span>
+          <span class="cs-swatch-dot" style="--sc:#1c1c1e"></span>
+          <span class="cs-swatch-label">
+            <span class="cs-swatch-code">RB-02</span>
+            <span class="cs-swatch-name">Raven Black</span>
+          </span>
+        </button>
+
+        <button class="cs-swatch" data-idx="2" aria-label="Select Wimbledon White">
+          <span class="cs-swatch-ring"></span>
+          <span class="cs-swatch-dot" style="--sc:#ddd8cc"></span>
+          <span class="cs-swatch-label">
+            <span class="cs-swatch-code">WW-03</span>
+            <span class="cs-swatch-name">Wimbledon White</span>
+          </span>
+        </button>
+
+        <button class="cs-swatch" data-idx="3" aria-label="Select Sunlit Gold">
+          <span class="cs-swatch-ring"></span>
+          <span class="cs-swatch-dot" style="--sc:#b89050"></span>
+          <span class="cs-swatch-label">
+            <span class="cs-swatch-code">SG-04</span>
+            <span class="cs-swatch-name">Sunlit Gold</span>
+          </span>
+        </button>
+
+      </div><!-- /.cs-swatches -->
+
+    </div><!-- /.cs-inner -->
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer" id="footer">
+    <div class="footer-accent-line"></div>
+
+    <div class="footer-main">
+      <div class="footer-logo-lockup">
+        <div class="footer-wordmark">MUSTANG</div>
+        <div class="footer-wordmark-rule"></div>
+        <div class="footer-wordmark-sub">1968 &middot; FASTBACK</div>
+      </div>
+      <p class="footer-tagline">Born to run. Built to last forever.</p>
+      <div class="footer-social-row">
+        <a href="#" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        </a>
+        <a href="#" class="social-link" aria-label="Twitter/X">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+        </a>
+        <a href="#" class="social-link" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2024 Ford Motor Company. All rights reserved.</p>
+      <nav class="footer-bottom-nav" aria-label="Footer navigation">
+        <a href="#statsBar" class="footer-bottom-link">Performance</a>
+        <span class="fbn-dot"></span>
+        <a href="#features" class="footer-bottom-link">Features</a>
+        <span class="fbn-dot"></span>
+        <a href="#gallery" class="footer-bottom-link">Gallery</a>
+        <span class="fbn-dot"></span>
+        <a href="#colorStudio" class="footer-bottom-link">Colors</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
